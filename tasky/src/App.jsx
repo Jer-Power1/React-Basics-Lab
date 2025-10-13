@@ -15,11 +15,50 @@ function App() {
     ],
   });
 
-  const [formState, setFormState] = useState({
+  // state (after taskState)
+const [formState, setFormState] = useState({
   title: "",
   description: "",
-  deadline: ""
+  deadline: "",
+  priority: "low",
 });
+
+// handler (add a new case)
+const formChangeHandler = (event) => {
+  let form = { ...formState };
+  switch (event.target.name) {
+    case "title":
+      form.title = event.target.value;
+      break;
+    case "description":
+      form.description = event.target.value;
+      break;
+    case "deadline":
+      form.deadline = event.target.value;
+      break;
+    case "priority":
+      form.priority = event.target.value;
+      break;
+    default:
+      form = formState;
+  }
+  setFormState(form);
+};
+
+// submit (priority already inside formState, just push it)
+const formSubmitHandler = (event) => {
+  event.preventDefault();
+  const tasks = [...taskState.tasks];
+  const form = { ...formState };
+  form.id = uuidv4();
+  if (form.done === undefined) form.done = false;
+  tasks.push(form);
+  setTaskState({ tasks });
+
+  // reset form (keep default priority)
+  setFormState({ title: "", description: "", deadline: "", priority: "low" });
+};
+
 
 
   const doneHandler = (taskIndex) => {
@@ -33,45 +72,6 @@ function App() {
     tasks.splice(taskIndex, 1);
     setTaskState({tasks});
   } 
-
-  const formChangeHandler = (event) => {
-  let form = { ...formState };
-
-  switch (event.target.name) {
-    case "title":
-      form.title = event.target.value;
-      break;
-    case "description":
-      form.description = event.target.value;
-      break;
-    case "deadline":
-      form.deadline = event.target.value;
-      break;
-    default:
-      form = formState;
-  }
-  setFormState(form);
-};
-console.log(formState); // verify changes
-
-const formSubmitHandler = (event) => {
-  event.preventDefault();
-
-  const tasks = [...taskState.tasks];
-  const form = { ...formState };
-
-  form.id = uuidv4();
-  // optional defaults:
-  if (form.done === undefined) form.done = false;
-
-  tasks.push(form);
-  setTaskState({ tasks });
-
-  // optional: reset form fields
-  setFormState({ title: "", description: "", deadline: "" });
-};
-
-
 
   return (
     <div className="container">
